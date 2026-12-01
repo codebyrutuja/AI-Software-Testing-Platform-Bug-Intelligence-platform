@@ -35,6 +35,7 @@ export class SidebarComponent {
     { label: 'Test Cases', icon: 'science', route: '/test-cases' },
     { label: 'Test Runs', icon: 'play_circle', route: '/test-runs' },
     { label: 'Bug Tracker', icon: 'bug_report', route: '/bugs' },
+    { label: 'AI Assistant', icon: 'auto_awesome', route: '/ai-assistant' },
     { label: 'Settings', icon: 'settings', route: '/settings', disabled: true, badge: 'Soon' },
   ];
 }

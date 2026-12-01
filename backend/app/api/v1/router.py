@@ -14,6 +14,7 @@ WHY VERSIONING (/api/v1/)?
 from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
+    ai,
     analytics,
     auth,
     bugs,
@@ -97,4 +98,11 @@ api_router.include_router(
     analytics.router,
     prefix="/analytics",
     tags=["Analytics"],
+)
+
+# AI Intelligence — Test Case Synthesis & Root-Cause (Phase 9)
+api_router.include_router(
+    ai.router,
+    prefix="/ai",
+    tags=["AI Intelligence"],
 )

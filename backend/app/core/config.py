@@ -55,6 +55,9 @@ class Settings(BaseSettings):
     FIRST_SUPERADMIN_PASSWORD: str = "Admin@1234"
     FIRST_SUPERADMIN_NAME: str = "Platform Admin"
 
+    # ── AI / LLM Integration (Phase 9) ──────────────────────────────────────────
+    GEMINI_API_KEY: str = ""
+
     class Config:
         # Tells Pydantic to look for a .env file and load values from it
         env_file = ".env"

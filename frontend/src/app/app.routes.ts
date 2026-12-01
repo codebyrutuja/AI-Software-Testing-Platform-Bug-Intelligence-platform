@@ -75,6 +75,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'ai-assistant',
+        loadComponent: () =>
+          import('./features/ai-assistant/ai-assistant.component').then(
+            (m) => m.AiAssistantComponent
+          ),
+      },
+      {
         path: '',
         redirectTo: 'projects',
         pathMatch: 'full',
