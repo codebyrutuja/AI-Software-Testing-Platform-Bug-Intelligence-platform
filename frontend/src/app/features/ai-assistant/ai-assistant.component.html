@@ -1,0 +1,376 @@
+<div class="ai-assistant-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="title-row">
+        <h1 class="page-title">AI Intelligence Assistant</h1>
+        <span class="ai-badge">
+          <mat-icon class="badge-icon">auto_awesome</mat-icon>
+          Gemini 3.8 Flash
+        </span>
+      </div>
+      <p class="page-subtitle">
+        Intelligent automated test case synthesis, root-cause diagnosis, and QA bug ticket enhancement.
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Tabs -->
+  <mat-tab-group animationDuration="250ms" class="ai-tab-group">
+    <!-- ══════════════════════════════════════════════════════════════════════════
+         TAB 1: TEST CASE SYNTHESIS
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">science</mat-icon>
+        Test Case Generator
+      </ng-template>
+
+      <div class="tab-content">
+        <!-- Input Panel -->
+        <div class="input-card">
+          <div class="card-header">
+            <h3>Requirement or User Story</h3>
+            <span class="help-text">Paste functional requirement specifications or feature descriptions.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="req-text">Requirement Specification *</label>
+            <textarea
+              id="req-text"
+              class="custom-textarea"
+              rows="4"
+              placeholder="e.g. Users must be able to reset their forgotten password via a secure email link valid for 15 minutes. If expired, show error and allow re-request."
+              [(ngModel)]="requirementText"
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group count-group">
+              <label for="tc-count">Number of Test Cases</label>
+              <select id="tc-count" class="custom-select" [(ngModel)]="testCaseCount">
+                <option [ngValue]="2">2 Test Cases</option>
+                <option [ngValue]="3">3 Test Cases (Recommended)</option>
+                <option [ngValue]="5">5 Test Cases (Comprehensive)</option>
+              </select>
+            </div>
+
+            <div class="action-buttons">
+              <button class="btn-secondary" (click)="resetTestCases()" [disabled]="isGeneratingTests">
+                Clear
+              </button>
+              <button class="btn-primary" (click)="onGenerateTestCases()" [disabled]="isGeneratingTests">
+                <mat-spinner *ngIf="isGeneratingTests" diameter="18"></mat-spinner>
+                <mat-icon *ngIf="!isGeneratingTests">auto_awesome</mat-icon>
+                <span>{{ isGeneratingTests ? 'Synthesizing...' : 'Generate Test Cases' }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Error Alert -->
+          <div class="alert-error" *ngIf="testGenError">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ testGenError }}</span>
+          </div>
+        </div>
+
+        <!-- Output Panel -->
+        <div class="results-section" *ngIf="generatedTestCases">
+          <div class="results-header">
+            <div class="results-title">
+              <h3>Generated Test Cases ({{ generatedTestCases.length }})</h3>
+              <span class="tag">Ready for QA Suite</span>
+            </div>
+            <button class="btn-outline-copy" (click)="copyTestCasesJson()">
+              <mat-icon>{{ testsCopied ? 'check' : 'content_copy' }}</mat-icon>
+              <span>{{ testsCopied ? 'Copied JSON!' : 'Copy JSON' }}</span>
+            </button>
+          </div>
+
+          <div class="test-cards-grid">
+            <div class="test-case-card" *ngFor="let tc of generatedTestCases; let idx = index">
+              <div class="tc-header">
+                <div class="tc-title-box">
+                  <span class="tc-index">TC-{{ idx + 1 }}</span>
+                  <h4 class="tc-title">{{ tc.title }}</h4>
+                </div>
+                <div class="tc-badges">
+                  <span class="type-badge">{{ tc.test_type }}</span>
+                  <span class="priority-badge" [ngClass]="getPriorityClass(tc.priority)">{{ tc.priority }}</span>
+                </div>
+              </div>
+
+              <p class="tc-desc">{{ tc.description }}</p>
+
+              <div class="precondition-box" *ngIf="tc.preconditions">
+                <strong>Preconditions:</strong> {{ tc.preconditions }}
+              </div>
+
+              <div class="steps-table-wrapper" *ngIf="tc.steps?.length">
+                <table class="steps-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 50px;">#</th>
+                      <th>Action</th>
+                      <th>Expected Result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let step of tc.steps">
+                      <td class="step-num">{{ step.step_number }}</td>
+                      <td>{{ step.action }}</td>
+                      <td class="step-expected">{{ step.expected_result }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════
+         TAB 2: ROOT-CAUSE INTELLIGENCE
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">psychology</mat-icon>
+        Root-Cause Intelligence
+      </ng-template>
+
+      <div class="tab-content">
+        <!-- Input Panel -->
+        <div class="input-card">
+          <div class="card-header">
+            <h3>Test Execution Failure Diagnostics</h3>
+            <span class="help-text">Paste stack traces, error outputs, or unhandled exceptions from test runs.</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="test-name">Failing Test Name / Suite *</label>
+              <input
+                id="test-name"
+                class="custom-input"
+                type="text"
+                placeholder="e.g. test_checkout_payment_gateway"
+                [(ngModel)]="testName"
+              />
+            </div>
+            <div class="form-group flex-1">
+              <label for="expected-behavior">Expected Behavior (Optional)</label>
+              <input
+                id="expected-behavior"
+                class="custom-input"
+                type="text"
+                placeholder="e.g. HTTP 200 OK with order confirmation ID"
+                [(ngModel)]="expectedBehavior"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="failure-log">Error Log / Stack Trace *</label>
+            <textarea
+              id="failure-log"
+              class="custom-textarea code-font"
+              rows="5"
+              placeholder="e.g. psycopg.OperationalError: connection to server at '127.0.0.1' failed: fe_sendauth: no password supplied..."
+              [(ngModel)]="failureLog"
+            ></textarea>
+          </div>
+
+          <div class="action-buttons-end">
+            <button class="btn-secondary" (click)="resetRootCause()" [disabled]="isAnalyzingRootCause">
+              Clear
+            </button>
+            <button class="btn-primary" (click)="onAnalyzeRootCause()" [disabled]="isAnalyzingRootCause">
+              <mat-spinner *ngIf="isAnalyzingRootCause" diameter="18"></mat-spinner>
+              <mat-icon *ngIf="!isAnalyzingRootCause">psychology</mat-icon>
+              <span>{{ isAnalyzingRootCause ? 'Diagnosing...' : 'Diagnose Root Cause' }}</span>
+            </button>
+          </div>
+
+          <!-- Error Alert -->
+          <div class="alert-error" *ngIf="rootCauseError">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ rootCauseError }}</span>
+          </div>
+        </div>
+
+        <!-- Output Panel -->
+        <div class="results-section" *ngIf="rootCauseResult">
+          <div class="results-header">
+            <div class="results-title">
+              <h3>Diagnosis for: <code>{{ rootCauseResult.test_name }}</code></h3>
+            </div>
+            <button class="btn-outline-copy" (click)="copyRootCauseSummary()">
+              <mat-icon>{{ rootCauseCopied ? 'check' : 'content_copy' }}</mat-icon>
+              <span>{{ rootCauseCopied ? 'Copied Summary!' : 'Copy Summary' }}</span>
+            </button>
+          </div>
+
+          <div class="diagnosis-card">
+            <!-- Summary Banner -->
+            <div class="summary-banner">
+              <mat-icon class="banner-icon">medical_services</mat-icon>
+              <div class="banner-text">
+                <strong>Primary Diagnosis:</strong>
+                <p>{{ rootCauseResult.summary }}</p>
+              </div>
+            </div>
+
+            <!-- Two-column causes and fixes -->
+            <div class="diag-grid">
+              <div class="diag-column causes-col">
+                <div class="col-header">
+                  <mat-icon>warning_amber</mat-icon>
+                  <h4>Probable Causes</h4>
+                </div>
+                <ul class="diag-list">
+                  <li *ngFor="let cause of rootCauseResult.probable_causes">{{ cause }}</li>
+                </ul>
+              </div>
+
+              <div class="diag-column fixes-col">
+                <div class="col-header">
+                  <mat-icon>build_circle</mat-icon>
+                  <h4>Suggested Fixes</h4>
+                </div>
+                <ul class="diag-list">
+                  <li *ngFor="let fix of rootCauseResult.suggested_fixes">{{ fix }}</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Prevention Tips -->
+            <div class="prevention-box" *ngIf="rootCauseResult.prevention_tips?.length">
+              <div class="col-header">
+                <mat-icon>shield</mat-icon>
+                <h4>Regression Prevention Tips</h4>
+              </div>
+              <ul class="diag-list">
+                <li *ngFor="let tip of rootCauseResult.prevention_tips">{{ tip }}</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════
+         TAB 3: BUG REPORT ENHANCER
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">bug_report</mat-icon>
+        Bug Enhancer
+      </ng-template>
+
+      <div class="tab-content">
+        <!-- Input Panel -->
+        <div class="input-card">
+          <div class="card-header">
+            <h3>Polish Rough Bug Notes</h3>
+            <span class="help-text">Type a brief note or raw error. AI expands it into a formal QA defect ticket.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="bug-title-input">Rough Bug Title *</label>
+            <input
+              id="bug-title-input"
+              class="custom-input"
+              type="text"
+              placeholder="e.g. Cart checkout button crashes on empty cart"
+              [(ngModel)]="bugTitle"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="raw-notes">Informal Notes / Extra Observations (Optional)</label>
+            <textarea
+              id="raw-notes"
+              class="custom-textarea"
+              rows="3"
+              placeholder="e.g. Happened on Chrome version 128 when user directly visits /checkout. Shows 500 error screen."
+              [(ngModel)]="rawNotes"
+            ></textarea>
+          </div>
+
+          <div class="action-buttons-end">
+            <button class="btn-secondary" (click)="resetBugEnhancer()" [disabled]="isEnhancingBug">
+              Clear
+            </button>
+            <button class="btn-primary" (click)="onEnhanceBug()" [disabled]="isEnhancingBug">
+              <mat-spinner *ngIf="isEnhancingBug" diameter="18"></mat-spinner>
+              <mat-icon *ngIf="!isEnhancingBug">auto_fix_high</mat-icon>
+              <span>{{ isEnhancingBug ? 'Polishing...' : 'Enhance Bug Report' }}</span>
+            </button>
+          </div>
+
+          <!-- Error Alert -->
+          <div class="alert-error" *ngIf="bugEnhanceError">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ bugEnhanceError }}</span>
+          </div>
+        </div>
+
+        <!-- Output Panel -->
+        <div class="results-section" *ngIf="enhancedBugResult">
+          <div class="results-header">
+            <div class="results-title">
+              <h3>Professional QA Defect Ticket</h3>
+            </div>
+            <button class="btn-outline-copy" (click)="copyEnhancedBug()">
+              <mat-icon>{{ bugCopied ? 'check' : 'content_copy' }}</mat-icon>
+              <span>{{ bugCopied ? 'Copied Ticket!' : 'Copy Ticket' }}</span>
+            </button>
+          </div>
+
+          <div class="enhanced-ticket-card">
+            <div class="ticket-header">
+              <div class="ticket-title-group">
+                <span class="label-caption">ENHANCED TITLE</span>
+                <h3 class="ticket-title">{{ enhancedBugResult.enhanced_title }}</h3>
+              </div>
+              <span class="priority-badge" [ngClass]="getPriorityClass(enhancedBugResult.suggested_severity)">
+                {{ enhancedBugResult.suggested_severity | uppercase }} SEVERITY
+              </span>
+            </div>
+
+            <div class="ticket-field">
+              <span class="label-caption">DESCRIPTION</span>
+              <p class="field-body">{{ enhancedBugResult.description }}</p>
+            </div>
+
+            <div class="ticket-field" *ngIf="enhancedBugResult.steps_to_reproduce?.length">
+              <span class="label-caption">STEPS TO REPRODUCE</span>
+              <ol class="ticket-steps-list">
+                <li *ngFor="let s of enhancedBugResult.steps_to_reproduce">{{ s }}</li>
+              </ol>
+            </div>
+
+            <div class="ticket-results-grid">
+              <div class="result-box expected-box">
+                <div class="result-label">
+                  <mat-icon>check_circle_outline</mat-icon>
+                  <span>Expected Result</span>
+                </div>
+                <p>{{ enhancedBugResult.expected_result }}</p>
+              </div>
+
+              <div class="result-box actual-box">
+                <div class="result-label">
+                  <mat-icon>highlight_off</mat-icon>
+                  <span>Actual Result</span>
+                </div>
+                <p>{{ enhancedBugResult.actual_result }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
