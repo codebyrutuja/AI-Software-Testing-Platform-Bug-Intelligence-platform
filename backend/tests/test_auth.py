@@ -200,7 +200,7 @@ def test_get_me_with_invalid_token(client):
         "/api/v1/auth/me",
         headers={"Authorization": "Bearer not_a_real_token"},
     )
-    assert response.status_code == 403
+    assert response.status_code == 401
 
 
 # ── Token Refresh Tests ───────────────────────────────────────────────────────────
