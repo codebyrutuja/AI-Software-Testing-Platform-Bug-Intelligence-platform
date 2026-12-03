@@ -13,7 +13,7 @@ WHY A SEPARATE CONFIG FILE?
 
 PATTERN: 12-Factor App configuration (industry standard)
 """
-
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 from typing import List
 import json
@@ -57,6 +57,18 @@ class Settings(BaseSettings):
 
     # ── AI / LLM Integration (Phase 9) ──────────────────────────────────────────
     GEMINI_API_KEY: str = ""
+    
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        """Convert postgres:// or postgresql:// to postgresql+psycopg:// for psycopg v3."""
+        if isinstance(value, str):
+            value = value.strip()
+            if value.startswith("postgres://"):
+                return value.replace("postgres://", "postgresql+psycopg://", 1)
+            if value.startswith("postgresql://"):
+                return value.replace("postgresql://", "postgresql+psycopg://", 1)
+        return value
 
     class Config:
         # Tells Pydantic to look for a .env file and load values from it
