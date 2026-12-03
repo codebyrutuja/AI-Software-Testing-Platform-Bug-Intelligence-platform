@@ -60,7 +60,7 @@ def upgrade() -> None:
         sa.Column("file_type", sa.String(20), nullable=False),
         sa.Column("file_size_bytes", sa.Integer(), nullable=False),
         sa.Column("raw_content", sa.Text(), nullable=True),
-        sa.Column("parsing_status", sa.Enum("pending", "parsed", "failed", name="docparsingstatus"), nullable=False, server_default="pending"),
+        sa.Column("parsing_status", postgresql.ENUM("pending", "parsed", "failed", name="docparsingstatus", create_type=False), nullable=False, server_default="pending"),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
     )
     op.create_index("ix_req_docs_project_id", "requirement_documents", ["project_id"])
@@ -74,9 +74,9 @@ def upgrade() -> None:
         sa.Column("req_key", sa.String(50), nullable=False),
         sa.Column("title", sa.String(255), nullable=False),
         sa.Column("description", sa.Text(), nullable=True),
-        sa.Column("category", sa.Enum("functional", "non_functional", "security", "ui_ux", "performance", name="requirementcategory"), nullable=False, server_default="functional"),
-        sa.Column("priority", sa.Enum("low", "medium", "high", "critical", name="requirementpriority"), nullable=False, server_default="medium"),
-        sa.Column("status", sa.Enum("draft", "approved", "deprecated", name="requirementstatus"), nullable=False, server_default="draft"),
+        sa.Column("category", postgresql.ENUM("functional", "non_functional", "security", "ui_ux", "performance", name="requirementcategory", create_type=False), nullable=False, server_default="functional"),
+        sa.Column("priority", postgresql.ENUM("low", "medium", "high", "critical", name="requirementpriority", create_type=False), nullable=False, server_default="medium"),
+        sa.Column("status", postgresql.ENUM("draft", "approved", "deprecated", name="requirementstatus", create_type=False), nullable=False, server_default="draft"),
         sa.Column("created_by", postgresql.UUID(as_uuid=True), sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
