@@ -50,7 +50,7 @@ def upgrade() -> None:
         # Role enum
         sa.Column(
             "role",
-            sa.Enum("superadmin", "admin", "member", "viewer", name="userrole"),
+            postgresql.ENUM("superadmin", "admin", "member", "viewer", name="userrole", create_type=False),
             nullable=False,
             server_default="member",
         ),

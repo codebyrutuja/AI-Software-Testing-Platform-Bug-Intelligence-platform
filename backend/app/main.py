@@ -156,14 +156,18 @@ app = FastAPI(
 
 # ── CORS Middleware ─────────────────────────────────────────────────────────────
 # This MUST be added before registering routes
+# Combine production origins from .env / Render env vars with local dev defaults
+cors_origins = list(dict.fromkeys([
+    *[origin.rstrip("/") for origin in settings.BACKEND_CORS_ORIGINS],
+    "http://localhost:4200",
+    "http://127.0.0.1:4200",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:4200",
-        "http://127.0.0.1:4200",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=cors_origins,
     allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_credentials=True,       # Allow cookies and Authorization headers
     allow_methods=["*"],          # Allow GET, POST, PUT, PATCH, DELETE, OPTIONS
